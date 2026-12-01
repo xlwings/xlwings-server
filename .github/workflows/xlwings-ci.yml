@@ -25,7 +25,7 @@ jobs:
 
       # The ruff and Prettier hooks run the project's own tools via uv and npx
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.0
 
       - uses: actions/setup-node@v7.1.0
         with:
@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -111,7 +111,7 @@ jobs:
           fetch-depth: 0  # Required for hatch-vcs to determine version from git tags
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.12"
 
