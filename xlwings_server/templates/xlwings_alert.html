@@ -1,27 +1,57 @@
-{% extends "alert_base.html" %}
-
-{% block content %}
-  <div id="callback" data-callback="{{ callback }}"></div>
-  <div class="container-fluid">
-    <div class="d-flex flex-column pb-3 px-2 vh-100">
-      <h1 class="pt-4">{{ title }}</h1>
-      <p>{{ prompt|replace("\n", "<br>"|safe) }}</p>
-      <div class="mt-auto">
-        <div class="float-end">
-          {% if "ok" in buttons %}
-            <button id="ok" type="button" class="btn btn-primary btn-xl-alert">OK</button>
-          {% endif %}
-          {% if "yes" in buttons %}
-            <button id="yes" type="button" class="btn btn-primary btn-xl-alert">Yes</button>
-          {% endif %}
-          {% if "no" in buttons %}
-            <button id="no" type="button" class="btn btn-outline-secondary btn-xl-alert">No</button>
-          {% endif %}
-          {% if "cancel" in buttons %}
-            <button id="cancel" type="button" class="btn btn-outline-secondary btn-xl-alert">Cancel</button>
-          {% endif %}
+<!doctype html>
+<html lang="en" {% if not settings.enable_bootstrap %}class="xlwings-alert-standalone"{% endif %}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    {# Standalone dialog for book.app.alert(), opened by static/js/alerts/parent.js. #}
+    {# It takes no template parameters, so static (Wasm) builds can export it. #}
+    {# Classic script, first: sets the task pane's theme before anything renders. #}
+    <script src="{{ url_for('static', path='/js/alerts/theme.js') }}"></script>
+    {% if settings.cdn_officejs %}
+      <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    {% else %}
+      <script src="{{ url_for('static', path='/vendor/office-js/16.0.20308.15050/dist/office.js') }}"></script>
+    {% endif %}
+    {# Same buttons as the task pane; alert.css styles them only without Bootstrap. #}
+    {% if settings.enable_bootstrap %}
+      <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/vendor/bootstrap-xlwings/5.3.3-2/dist/bootstrap-xlwings.min.css') }}" />
+    {% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/alert.css') }}" />
+    {# The project's own CSS, as in base.html #}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}" />
+    <script type="module" src="{{ url_for('static', path='/js/alerts/dialog.js') }}"></script>
+  </head>
+  <body>
+    <main class="xlwings-alert">
+      <div class="xlwings-alert-body">
+        <svg
+          id="xlwings-alert-icon-info"
+          class="xlwings-alert-icon xlwings-alert-icon-info"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          hidden>
+          <circle cx="12" cy="12" r="11" />
+          <rect x="11" y="10" width="2" height="8" rx="1" />
+          <circle cx="12" cy="7" r="1.25" />
+        </svg>
+        <svg
+          id="xlwings-alert-icon-critical"
+          class="xlwings-alert-icon xlwings-alert-icon-critical"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          hidden>
+          <circle cx="12" cy="12" r="11" />
+          <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" />
+        </svg>
+        <div class="xlwings-alert-text">
+          <h1 id="xlwings-alert-title"></h1>
+          <p id="xlwings-alert-prompt"></p>
         </div>
       </div>
-    </div>
-  </div>
-{% endblock content %}
+      <div id="xlwings-alert-buttons" class="xlwings-alert-buttons"></div>
+    </main>
+  </body>
+</html>

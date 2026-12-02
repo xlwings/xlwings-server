@@ -1289,7 +1289,7 @@ def migrate_command(old_project_path: str):
         "manifest.xml",  # Already handled specially
         "taskpane.html",  # Already handled specially
         "_book.html",  # Package template
-        "alert_base.html",  # Package template
+        "alert_base.html",  # Former package template
         "base.html",  # Package template
         "xlwings_alert.html",  # Package template
         "examples",  # Package examples directory
@@ -1570,6 +1570,7 @@ def build_wasm_command(
         "xlwings/custom-functions-meta.json",
         "xlwings/custom-functions-code.js",
         "xlwings/pyodide.json",
+        "xlwings/alert.html",
     ]
 
     base_path = f"{app_path}/" if app_path else "/"

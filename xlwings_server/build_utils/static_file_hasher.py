@@ -87,6 +87,8 @@ class StaticFileHasher:
             "support.html",
             "taskpane.html",
             "vendor/",
+            # Opened by URL via displayDialogAsync (alerts/parent.js)
+            "xlwings/alert.html",
         }
 
         path_str = path.as_posix()

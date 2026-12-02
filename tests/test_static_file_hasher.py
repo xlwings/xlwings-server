@@ -40,3 +40,34 @@ def test_build_rewrites_only_complete_filenames(tmp_path):
         '/static/js/wingman/reference.testbuild.js"'
         in (tmp_path / "taskpane.html").read_text()
     )
+
+
+def test_build_keeps_alert_dialog_url(tmp_path):
+    # Like build wasm: the whole output directory is hashed, and parent.js opens
+    # the dialog page by its URL.
+    alerts = tmp_path / "static/js/alerts"
+    alerts.mkdir(parents=True)
+    (tmp_path / "static/css").mkdir()
+    (tmp_path / "static/css/alert.css").write_text("body {}")
+    (alerts / "buttons.js").write_text("export const x = 1;\n")
+    (alerts / "dialog.js").write_text('import { x } from "./buttons.js";\n')
+    (alerts / "parent.js").write_text(
+        'import { x } from "./buttons.js";\n'
+        "const url = `${config.appPath}/xlwings/alert.html`;\n"
+    )
+    (tmp_path / "xlwings").mkdir()
+    (tmp_path / "xlwings/alert.html").write_text(
+        '<link rel="stylesheet" href="/static/css/alert.css" />'
+        '<script type="module" src="/static/js/alerts/dialog.js"></script>'
+    )
+
+    StaticFileHasher(tmp_path, tmp_path, build_id="testbuild").process_files()
+
+    page = (tmp_path / "xlwings/alert.html").read_text()
+    assert "/static/css/alert.testbuild.css" in page
+    assert "/static/js/alerts/dialog.testbuild.js" in page
+    assert (tmp_path / "static/css/alert.testbuild.css").is_file()
+    assert (
+        'from "./buttons.testbuild.js"' in (alerts / "dialog.testbuild.js").read_text()
+    )
+    assert "/xlwings/alert.html`" in (alerts / "parent.testbuild.js").read_text()

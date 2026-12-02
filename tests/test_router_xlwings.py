@@ -22,29 +22,33 @@ requires_script_example = pytest.mark.skipif(
 
 
 def test_get_alert():
-    # String to the right of $_hostInfo added by Excel
+    # Office appends _host_Info; the parameters are rendered by JS, not the template
     response = client.get(
-        f"{settings.app_path}/xlwings/alert?prompt=Exception(%27test%27)&title=Error&buttons=ok&mode=critical&callback=&_host_Info=Excel$Mac$16.01$en-US$telemetry$isDialog$$0"
+        f"{settings.app_path}/xlwings/alert.html?prompt=%3Cb%3Ex%3C/b%3E&title=Error&buttons=ok&mode=critical&_host_Info=Excel$Mac$16.01$en-US$telemetry$isDialog$$0"
     )
     assert response.status_code == 200
-    assert (
-        '<button id="ok" type="button" class="btn btn-primary btn-xl-alert">OK</button>'
-        in response.text
-    )
-    assert '<h1 class="pt-4">Error</h1>' in response.text
-    assert (
-        "<p>Exception(&#39;test&#39;)</p>" in response.text
-    )  # HTML escaping via Jinja
+    assert "<b>x</b>" not in response.text
 
-    # Check script tag
     soup = BeautifulSoup(response.text, "html.parser")
-    script_tags = soup.find_all("script")
-    script_tag = next(
-        (tag for tag in script_tags if "alerts/dialog.js" in tag.get("src", "")), None
+    script_srcs = [tag.get("src", "") for tag in soup.find_all("script")]
+    dialog_src = next((src for src in script_srcs if "alerts/dialog.js" in src), None)
+    assert dialog_src is not None
+    assert any("office.js" in src for src in script_srcs)
+    # Standalone: none of the task pane stack
+    assert not any("custom-scripts/index.js" in src for src in script_srcs)
+    assert client.get(dialog_src).status_code == 200
+    # The theme script must run before anything renders: classic and first
+    assert "alerts/theme.js" in script_srcs[0]
+    assert soup.find("script").get("type") is None
+    for stylesheet in soup.find_all("link", rel="stylesheet"):
+        assert client.get(stylesheet["href"]).status_code == 200
+    bootstrap = any(
+        "bootstrap-xlwings" in link["href"]
+        for link in soup.find_all("link", rel="stylesheet")
     )
-    assert script_tag is not None
-    script_response = client.get(script_tag["src"])
-    assert script_response.status_code == 200
+    assert bootstrap == settings.enable_bootstrap
+    standalone = "xlwings-alert-standalone" in (soup.html.get("class") or [])
+    assert standalone == (not settings.enable_bootstrap)
 
 
 def test_custom_functions_meta():
