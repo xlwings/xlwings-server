@@ -40,23 +40,11 @@ def sanitize_log_input(input_string: str) -> str:
     return input_string.replace("\n", "\\n").replace("\r", "\\r")
 
 
-@router.get("/alert")
-async def alert(
-    request: Request, prompt: str, title: str, buttons: str, mode: str, callback: str
-):
-    """Boilerplate required by book.app.alert() and to show unhandled exceptions"""
-    return TemplateResponse(
-        request=request,
-        name="xlwings_alert.html",
-        context={
-            "prompt": prompt,
-            "title": title,
-            "buttons": buttons,
-            "mode": mode,
-            "callback": callback,
-            "settings": settings,
-        },
-    )
+@router.get("/alert.html")
+async def alert(request: Request):
+    """Dialog page for book.app.alert() and unhandled exceptions. It reads its
+    parameters from the query string in JS, so static builds can export it."""
+    return TemplateResponse(request=request, name="xlwings_alert.html")
 
 
 @router.get("/custom-functions-meta")

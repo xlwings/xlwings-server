@@ -186,6 +186,7 @@ const xlwings = {
   getPivotTableRangeAddress,
   getActiveSheetIndex,
   getSelection,
+  alert: xlAlert,
 };
 globalThis.xlwings = xlwings;
 
@@ -384,7 +385,8 @@ export async function runPython({
   } catch (error) {
     console.error(error);
     if (errorDisplayMode === "alert") {
-      await xlAlert(error, "Error", "ok", "critical", "");
+      // Don't wait for the click: the caller's run is over.
+      xlAlert(error, "Error", "ok", "critical", "").catch(console.error);
     } else {
       const globalErrorAlert = document.querySelector("#global-error-alert");
       if (globalErrorAlert) {
@@ -2523,7 +2525,11 @@ async function alert(context, action) {
   let myButtons = action.args[2].toString();
   let myMode = action.args[3].toString();
   let myCallback = action.args[4].toString();
-  xlAlert(myPrompt, myTitle, myButtons, myMode, myCallback);
+  // Not awaited: the remaining actions and the Excel.run context mustn't wait
+  // for the click. Use xlwings.alert() to await the pressed button.
+  xlAlert(myPrompt, myTitle, myButtons, myMode, myCallback).catch(
+    console.error,
+  );
 }
 
 async function setRangeName(context, action) {

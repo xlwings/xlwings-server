@@ -15,7 +15,6 @@ To see exactly what the user has access to, inspect the `dist` folder after runn
 
 Currently, the following xlwings Server features aren't supported yet, but are likely to be added in the future:
 
-- `App.alert()`
 - Object handles
 - Streaming functions
 - Error handling: ribbon buttons and sheet button currently don't handle errors, so use task pane buttons to call scripts.

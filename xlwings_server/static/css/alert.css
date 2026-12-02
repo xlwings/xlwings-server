@@ -1,0 +1,160 @@
+/* Alert dialog (templates/xlwings_alert.html). With Bootstrap, the colors,
+   fonts and buttons come from bootstrap-xlwings and this file only does the
+   layout. Without Bootstrap, the rules under .xlwings-alert-standalone stand
+   in for it. */
+
+:root {
+  --xlwings-alert-bg: var(--bs-body-bg, #fff);
+  --xlwings-alert-info: #0f6cbd;
+  --xlwings-alert-critical: #c50f1f;
+}
+
+:root[data-bs-theme="dark"] {
+  --xlwings-alert-bg: var(--bs-body-bg, #1f1f1f);
+  --xlwings-alert-info: #479ef5;
+  --xlwings-alert-critical: #f1707b;
+}
+
+/* Layout */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+.xlwings-alert {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.xlwings-alert-body {
+  display: flex;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.xlwings-alert-text {
+  min-width: 0;
+}
+
+.xlwings-alert h1 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.xlwings-alert h1:empty {
+  display: none;
+}
+
+.xlwings-alert p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.xlwings-alert-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.xlwings-alert-icon[hidden] {
+  display: none;
+}
+
+.xlwings-alert-icon circle:first-child {
+  fill: currentColor;
+}
+
+.xlwings-alert-icon-info {
+  color: var(--xlwings-alert-info);
+}
+
+.xlwings-alert-icon-info rect,
+.xlwings-alert-icon-info circle + rect + circle {
+  fill: var(--xlwings-alert-bg);
+}
+
+.xlwings-alert-icon-critical {
+  color: var(--xlwings-alert-critical);
+}
+
+.xlwings-alert-icon-critical path {
+  fill: none;
+  stroke: var(--xlwings-alert-bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.xlwings-alert-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+/* Without Bootstrap */
+
+.xlwings-alert-standalone {
+  color-scheme: light;
+  --xlwings-alert-fg: #212529;
+  --xlwings-alert-border: #cfcfcf;
+  --xlwings-alert-primary: #107c41;
+  --xlwings-alert-primary-hover: #0e6937;
+}
+
+.xlwings-alert-standalone[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --xlwings-alert-fg: #dee2e6;
+  --xlwings-alert-border: #6c757d;
+}
+
+.xlwings-alert-standalone body {
+  background: var(--xlwings-alert-bg);
+  color: var(--xlwings-alert-fg);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.xlwings-alert-standalone .xlwings-alert-btn {
+  width: 80px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--xlwings-alert-border);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.74375rem;
+  cursor: pointer;
+}
+
+.xlwings-alert-standalone .xlwings-alert-btn-primary {
+  border-color: var(--xlwings-alert-primary);
+  background: var(--xlwings-alert-primary);
+  color: #fff;
+}
+
+.xlwings-alert-standalone .xlwings-alert-btn-primary:hover:not(:disabled) {
+  background: var(--xlwings-alert-primary-hover);
+}
+
+.xlwings-alert-standalone .xlwings-alert-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.xlwings-alert-standalone .xlwings-alert-btn:focus-visible {
+  outline: 2px solid var(--xlwings-alert-info);
+  outline-offset: 2px;
+}
