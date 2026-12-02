@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.20.4 (Dec 2, 2026)
 
 - `book.app.alert()` now works with xlwings Wasm. The dialog page is now exported by `xlwings-server build wasm` and is served at `xlwings/alert.html` instead of the `xlwings/alert` route.
 - `book.app.alert()`: a new alert now waits for the open one instead of closing it, closing the dialog with X counts as Cancel (or OK for an OK-only alert), and `mode="info"` and `mode="critical"` now show an icon.
