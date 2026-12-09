@@ -297,7 +297,7 @@ def hello_custom_name(name):
 This function will be shown as `helloName` in Excel — unlike the default behavior, the name's case is preserved. The name must start with a letter and may only contain letters, numbers, periods, and underscores (max. 128 characters).
 
 ```{note}
-The `name` argument requires xlwings 0.36.12+ and is only supported by xlwings Lite and xlwings Server. The classic xlwings add-in on Windows ignores it and registers the function under its Python name.
+The `name` argument requires xlwings 0.36.12+ and is only supported by xlwings Studio and xlwings Server. The classic xlwings add-in on Windows ignores it and registers the function under its Python name.
 ```
 
 ## Namespace

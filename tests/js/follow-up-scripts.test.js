@@ -272,8 +272,8 @@ describe("makeServerCall", () => {
 });
 
 describe("makeWasmCall", () => {
-  // The Wasm path (xlwings Lite) gets the same {result, script} envelope as the server
-  // path, just from Pyodide instead of HTTP.
+  // The Wasm path (xlwings Studio) gets the same {result, script} envelope as the
+  // server path, just from Pyodide instead of HTTP.
   it("unwraps the envelope and queues the script", async () => {
     const runPython = vi.fn(async () => {});
     const api = loadCustomFunctionsCode({ excelApi18: false, runPython });
