@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.21.1 (Dec 29, 2026)
+
+- Updated dependencies.
+
 ## 1.21.0 (Dec 2, 2026)
 
 - `book.app.alert()` now works with xlwings Wasm. The dialog page is now exported by `xlwings-server build wasm` and is served at `xlwings/alert.html` instead of the `xlwings/alert` route.
