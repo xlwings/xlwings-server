@@ -668,7 +668,7 @@ describe("setBorderProperty action callback", () => {
 
   it.each([
     ["null", null],
-    // Lite's Pyodide bridge turns Python's None into undefined, not null
+    // xlwings Studio's Pyodide bridge turns Python's None into undefined, not null
     ["undefined", undefined],
   ])("removes the border for a %s line style", async (_, value) => {
     const h = harness();

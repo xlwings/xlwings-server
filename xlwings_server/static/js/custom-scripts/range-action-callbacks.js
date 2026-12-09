@@ -462,7 +462,7 @@ export function createSetBorderProperty(getRange) {
     switch (attribute) {
       case "line_style":
         property = "style";
-        // null is how Python asks for the border to be removed. Lite hands
+        // null is how Python asks for the border to be removed. xlwings Studio hands
         // the actions over via Pyodide's to_js(), which turns None into
         // undefined rather than null, so check loosely.
         officeValue =

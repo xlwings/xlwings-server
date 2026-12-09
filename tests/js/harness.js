@@ -120,7 +120,7 @@ export function loadCustomFunctionsCode({
     },
     xwRequest: { post: async () => ({ data: { result: [["ok"]] } }) },
     socket: null,
-    // The Wasm (xlwings Lite) transport, read off globalThis by makeWasmCall. Tests
+    // The Wasm (xlwings Studio) transport, read off globalThis by makeWasmCall. Tests
     // that exercise that path replace it on globalThisStub.
     wasmCustomFunctionsCall: async () => [["ok"]],
   };

@@ -770,7 +770,7 @@ async function getBookData(
 
     const usedRange = rangeMetadata(item["usedRange"]);
     payload["sheets"].push({
-      // Lets xlwings Lite match sheets across a rename made outside the script.
+      // Lets xlwings Studio match sheets across a rename made outside the script.
       id: item["sheet"].id,
       name: item["sheet"].name,
       visibility: item["sheet"].visibility,
