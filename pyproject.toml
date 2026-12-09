@@ -57,6 +57,10 @@ dev = ["watchfiles>=1.1.1"]
 xlwings-server = "xlwings_server.cli:main"
 
 [tool.uv]
+# Only lock for Python >= 3.11.5 so the dev/docs dependency soupsieve can resolve to a
+# patched 4.x release (soupsieve 4.x requires Python >= 3.11.5). The sys_platform part
+# is needed so the "never" overrides below don't make the resolution fail.
+environments = ["python_full_version >= '3.11.5' and sys_platform != 'never'"]
 # These are hard dependencies of xlwings that aren't used with xlwings Server
 override-dependencies = [
     "appscript ; sys_platform == 'never'",
