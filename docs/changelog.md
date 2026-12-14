@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.21.1 (Dec 29, 2026)
+## 1.21.2 (Dec 14, 2026)
+
+- Security fix: static file handling allowed path traversal outside the static directory when serving files directly from the project (i.e., without `xlwings-server build static` or in the `dev` environment). Deployments using the Docker template with default settings are not affected. Thanks to [kta1kri](https://github.com/kta1kri) for reporting this issue.
+
+## 1.21.1 (Dec 9, 2026)
 
 - Updated dependencies.
 
