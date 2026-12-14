@@ -1,4 +1,5 @@
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from xlwings_server import settings
@@ -79,3 +80,64 @@ def test_dist_static_ignored_in_dev(tmp_path, monkeypatch):
     # File should not be found since dist/static is ignored in dev
     response = test_client.get("/static/test_dev.txt")
     assert response.status_code == 404
+
+
+def test_overridable_static_files_prefers_user_dir(tmp_path):
+    from xlwings_server.main import OverridableStaticFiles
+
+    package_dir = tmp_path / "package"
+    user_dir = tmp_path / "project" / "static"
+    package_dir.mkdir()
+    user_dir.mkdir(parents=True)
+    (package_dir / "a.js").write_text("package a")
+    (package_dir / "b.js").write_text("package b")
+    (user_dir / "a.js").write_text("user a")
+
+    static_files = OverridableStaticFiles(
+        package_directory=package_dir, user_directory=user_dir
+    )
+    assert static_files.lookup_path("a.js")[0] == str((user_dir / "a.js").resolve())
+    assert static_files.lookup_path("b.js")[0] == str((package_dir / "b.js").resolve())
+
+
+@pytest.mark.parametrize("path", ["../.env", "../../secret.txt", "/etc/passwd"])
+def test_overridable_static_files_blocks_path_traversal(tmp_path, path):
+    from xlwings_server.main import OverridableStaticFiles
+
+    package_dir = tmp_path / "package"
+    user_dir = tmp_path / "project" / "static"
+    package_dir.mkdir()
+    user_dir.mkdir(parents=True)
+    (tmp_path / "project" / ".env").write_text("XLWINGS_SECRET_KEY=secret")
+    (tmp_path / "secret.txt").write_text("secret")
+
+    static_files = OverridableStaticFiles(
+        package_directory=package_dir, user_directory=user_dir
+    )
+    assert static_files.lookup_path(path) == ("", None)
+
+
+def test_overridable_static_files_blocks_encoded_traversal_over_http(tmp_path):
+    from xlwings_server.main import OverridableStaticFiles
+
+    package_dir = tmp_path / "package"
+    user_dir = tmp_path / "project" / "static"
+    package_dir.mkdir()
+    user_dir.mkdir(parents=True)
+    (user_dir.parent / ".env").write_text("XLWINGS_SECRET_KEY=secret")
+    (user_dir / "public.txt").write_text("public content")
+
+    app = FastAPI()
+    app.mount(
+        "/static",
+        OverridableStaticFiles(package_directory=package_dir, user_directory=user_dir),
+    )
+    with TestClient(app) as test_client:
+        response = test_client.get("/static/public.txt")
+        assert response.status_code == 200
+        assert response.text == "public content"
+
+        # Encoding prevents the HTTP client from normalizing away the traversal.
+        response = test_client.get("/static/%2e%2e/.env")
+        assert response.status_code == 404
+        assert "XLWINGS_SECRET_KEY" not in response.text

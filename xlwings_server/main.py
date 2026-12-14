@@ -121,14 +121,10 @@ class OverridableStaticFiles(StaticFiles):
         self.package_dir = package_directory
         self.user_dir = user_directory
         super().__init__(directory=str(package_directory), **kwargs)
-
-    def lookup_path(self, path: str) -> tuple[str, os.stat_result | None]:
-        # Check user directory first
-        user_path = self.user_dir / path
-        if user_path.is_file():
-            return str(user_path), os.stat(user_path)
-        # Fallback to package directory
-        return super().lookup_path(path)
+        # Check user directory first, then fall back to package directory. Starlette's
+        # lookup_path walks all_directories in order and enforces that the resolved
+        # path stays inside each directory (no path traversal via "..").
+        self.all_directories = [str(user_directory), *self.all_directories]
 
 
 # CORS: Office Scripts and custom functions in Excel on the web require CORS
